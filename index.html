@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShiftShield — AI Income Protection for Delivery Workers</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0efe8;
+    --muted: #888880;
+    --accent: #ff6b35;
+    --accent2: #ffaa5e;
+    --blue: #4a9eff;
+    --green: #3ecf8e;
+    --red: #ff4d4d;
+    --amber: #ffb84d;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .logo { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+  .logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); padding: 8px 18px; font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; transition: opacity 0.2s; }
+  .nav-cta:hover { opacity: 0.85; }
+
+  /* HERO */
+  .hero {
+    padding: 5rem 2rem 4rem;
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 420px; gap: 4rem; align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,107,53,0.12); border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 100px; padding: 5px 14px; font-size: 12px; font-weight: 500;
+    color: var(--accent2); margin-bottom: 1.5rem;
+  }
+  .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  h1 { font-family: var(--font-display); font-size: 3.2rem; font-weight: 800; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 1.2rem; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .hero-sub { font-size: 1.05rem; color: var(--muted); max-width: 460px; margin-bottom: 2rem; line-height: 1.7; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: var(--radius-sm); padding: 13px 28px; font-family: var(--font-body); font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 13px 28px; font-family: var(--font-body); font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn-ghost:hover { background: var(--surface); }
+
+  /* HERO CARD */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .hero-card-header {
+    background: var(--surface2);
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .hero-card-header .title { font-family: var(--font-display); font-weight: 600; font-size: 0.9rem; }
+  .status-badge { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--green); font-weight: 500; }
+  .status-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  .hero-card-body { padding: 1.25rem; }
+  .rider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #ff6b35, #ffaa5e); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: 1rem; color: #fff; flex-shrink: 0; }
+  .rider-info .name { font-weight: 500; font-size: 0.95rem; }
+  .rider-info .zone { font-size: 12px; color: var(--muted); }
+  .event-alert {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+  }
+  .event-alert .label { font-size: 11px; font-weight: 600; color: var(--accent); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px; }
+  .event-alert .desc { font-size: 13px; color: var(--text); }
+  .score-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+  .score-label { font-size: 13px; color: var(--muted); }
+  .score-bar-wrap { flex: 1; margin: 0 12px; height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .score-bar { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .score-val { font-size: 13px; font-weight: 500; min-width: 30px; text-align: right; }
+  .payout-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(62,207,142,0.08); border: 1px solid rgba(62,207,142,0.2);
+    border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-top: 1rem;
+  }
+  .payout-row .pl { font-size: 13px; color: var(--green); font-weight: 500; }
+  .payout-row .pv { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; color: var(--green); }
+
+  /* STATS */
+  .stats-row {
+    max-width: 1100px; margin: 0 auto 4rem; padding: 0 2rem;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-card .sv { font-family: var(--font-display); font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
+  .stat-card .sl { font-size: 13px; color: var(--muted); }
+
+  /* SECTION */
+  section { max-width: 1100px; margin: 0 auto 5rem; padding: 0 2rem; }
+  .section-label { font-size: 12px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 0.6rem; }
+  .section-title { font-family: var(--font-display); font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 1rem; }
+  .section-sub { color: var(--muted); max-width: 520px; font-size: 0.95rem; margin-bottom: 2.5rem; }
+
+  /* HOW IT WORKS */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    position: relative;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .step:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .step-num { font-family: var(--font-display); font-size: 2.5rem; font-weight: 800; color: rgba(255,107,53,0.15); margin-bottom: 0.5rem; }
+  .step-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .step h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .step p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* DISRUPTION CALCULATOR */
+  .calc-grid { display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start; }
+  .calc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .calc-card h3 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; }
+  .input-group { margin-bottom: 1.25rem; }
+  .input-group label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .input-group label span { color: var(--text); font-weight: 500; }
+  input[type=range] {
+    width: 100%; -webkit-appearance: none; appearance: none;
+    height: 4px; background: var(--surface2); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--bg);
+  }
+  .result-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.75rem;
+  }
+  .result-card h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; }
+  .big-score { text-align: center; margin-bottom: 1.5rem; }
+  .big-score .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .big-score .value { font-family: var(--font-display); font-size: 3.5rem; font-weight: 800; letter-spacing: -2px; transition: color 0.3s; }
+  .meter {
+    height: 8px; background: var(--surface);
+    border-radius: 4px; overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .meter-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease, background 0.3s; }
+  .result-rows { display: flex; flex-direction: column; gap: 10px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; }
+  .result-row .rl { font-size: 13px; color: var(--muted); }
+  .result-row .rv { font-size: 13px; font-weight: 500; }
+  .payout-big {
+    text-align: center; margin-top: 1.5rem; padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .payout-big .pl { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .payout-big .pv { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; }
+  .payout-big .psub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .trigger-tag {
+    display: inline-block; padding: 4px 10px; border-radius: 100px;
+    font-size: 11px; font-weight: 600; margin-top: 1rem;
+  }
+
+  /* WALLET */
+  .wallet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .wallet-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .wallet-card:hover { border-color: var(--border2); }
+  .wallet-card .icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+  .wallet-card h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .wallet-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .wallet-card .amount { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--green); margin-top: 0.75rem; }
+
+  /* TRIGGERS TABLE */
+  .triggers-table { width: 100%; border-collapse: collapse; }
+  .triggers-table th { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); }
+  .triggers-table td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: top; }
+  .triggers-table tr:last-child td { border-bottom: none; }
+  .triggers-table tr:hover td { background: var(--surface2); }
+  .t-icon { font-size: 1.1rem; }
+  .t-badge { display: inline-block; padding: 3px 9px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+  .t-green { background: rgba(62,207,142,0.12); color: var(--green); }
+  .t-amber { background: rgba(255,184,77,0.12); color: var(--amber); }
+  .t-red { background: rgba(255,77,77,0.12); color: var(--red); }
+
+  /* DASHBOARD PREVIEW */
+  .dashboard-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .db-header {
+    background: var(--surface2); padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .db-header .title { font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; }
+  .db-body { padding: 1.5rem; }
+  .db-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+  .db-metric { background: var(--surface2); border-radius: var(--radius-sm); padding: 1rem; text-align: center; }
+  .db-metric .mv { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; margin-bottom: 2px; }
+  .db-metric .ml { font-size: 11px; color: var(--muted); }
+  .db-timeline { }
+  .db-timeline h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem; }
+  .timeline-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 0.75rem 0; border-bottom: 1px solid var(--border);
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .t-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .timeline-item .tc { flex: 1; }
+  .timeline-item .tc .td { font-size: 13px; }
+  .timeline-item .tc .tt { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .timeline-item .ta { font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; }
+
+  /* PREMIUM CALCULATOR */
+  .premium-grid { display: grid; grid-template-columns: 1fr 340px; gap: 2rem; }
+  .premium-result {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.75rem;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .premium-result h3 { font-family: var(--font-display); font-size: 1rem; font-weight: 700; }
+  .p-formula { background: var(--bg); border-radius: var(--radius-sm); padding: 1rem; font-family: monospace; font-size: 12px; color: var(--accent2); margin: 0.5rem 0; }
+  .premium-big { text-align: center; padding: 1rem 0; }
+  .premium-big .pl { font-size: 12px; color: var(--muted); }
+  .premium-big .pv { font-family: var(--font-display); font-size: 2.8rem; font-weight: 800; color: var(--accent); }
+  .premium-big .ps { font-size: 12px; color: var(--muted); }
+  .coverage-bar { height: 6px; background: var(--bg); border-radius: 3px; margin-top: 0.5rem; overflow: hidden; }
+  .coverage-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.4s; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer strong { color: var(--accent); font-family: var(--font-display); font-weight: 800; }
+
+  /* PAGE SECTIONS NAV */
+  .page-sections {
+    display: flex; gap: 0; border-bottom: 1px solid var(--border);
+    max-width: 1100px; margin: 0 auto 3rem; padding: 0 2rem;
+    overflow-x: auto;
+  }
+  .ps-tab {
+    padding: 0.75rem 1.25rem; font-size: 14px; font-weight: 500;
+    color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+    white-space: nowrap; transition: all 0.2s; background: none; border-top: none; border-left: none; border-right: none;
+  }
+  .ps-tab:hover { color: var(--text); }
+  .ps-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-card { display: none; }
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .steps { grid-template-columns: repeat(2,1fr); }
+    .calc-grid, .premium-grid { grid-template-columns: 1fr; }
+    .wallet-grid { grid-template-columns: repeat(2,1fr); }
+    .db-metrics { grid-template-columns: repeat(2,1fr); }
+    h1 { font-size: 2.2rem; }
+  }
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .wallet-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Shift<span>Shield</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#calculator">Calculator</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#premium">Premium</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('calculator').scrollIntoView({behavior:'smooth'})">Try Demo</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div>
+    <div class="hero-badge"><span class="dot"></span> Guidewire DEVTrails 2026 · Phase 2</div>
+    <h1>Income protection for every <em>shift</em></h1>
+    <p class="hero-sub">ShiftShield pays Swiggy &amp; Zomato delivery partners automatically when rain, outages, or demand crashes cut their earnings — no claim forms, no waiting.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="document.getElementById('calculator').scrollIntoView({behavior:'smooth'})">Try Disruption Calculator</button>
+      <button class="btn-ghost" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See how it works</button>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-card-header">
+      <span class="title">Live Disruption Event</span>
+      <span class="status-badge"><span class="dot"></span> Active</span>
+    </div>
+    <div class="hero-card-body">
+      <div class="rider-row">
+        <div class="avatar">RK</div>
+        <div class="rider-info">
+          <div class="name">Ravi Kumar</div>
+          <div class="zone">Gandhipuram Zone · Coimbatore</div>
+        </div>
+      </div>
+      <div class="event-alert">
+        <div class="label">Disruption Detected</div>
+        <div class="desc">Heavy rain (42mm/3hr) + 67% order drop in your dinner shift</div>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Weather</span>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:84%"></div></div>
+        <span class="score-val">0.84</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Platform</span>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:70%"></div></div>
+        <span class="score-val">0.70</span>
+      </div>
+      <div class="score-row">
+        <span class="score-label">Demand</span>
+        <div class="score-bar-wrap"><div class="score-bar" style="width:91%"></div></div>
+        <span class="score-val">0.91</span>
+      </div>
+      <div class="payout-row">
+        <span class="pl">✓ Auto-payout approved</span>
+        <span class="pv">₹720</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-card"><div class="sv">5M+</div><div class="sl">Gig riders in India</div></div>
+  <div class="stat-card"><div class="sv">₹0</div><div class="sl">Existing safety net</div></div>
+  <div class="stat-card"><div class="sv">60%</div><div class="sl">Income drop on rain days</div></div>
+  <div class="stat-card"><div class="sv">&lt;10m</div><div class="sl">Payout processing time</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <p class="section-label">Product Workflow</p>
+  <h2 class="section-title">From disruption to payout in minutes</h2>
+  <p class="section-sub">ShiftShield monitors multiple real-time signals and automatically pays out — zero manual steps for the rider.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📱</div>
+      <h3>Onboard & Profile</h3>
+      <p>Rider signs up, links their Swiggy/Zomato ID. ShiftShield ingests 8–12 weeks of earnings history and builds a zone-level risk profile.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🧠</div>
+      <h3>Weekly Risk Offer</h3>
+      <p>AI models calculate expected earnings, risk score, and a personalised weekly premium. Rider sees exactly what's covered and when.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">⚡</div>
+      <h3>Real-Time Detection</h3>
+      <p>Weather APIs, mock platform signals, and demand data are fused into a Disruption Score every 15 minutes during active shifts.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">💰</div>
+      <h3>Auto-Payout</h3>
+      <p>When score crosses threshold, the Claim Engine validates GPS, policy status, and protected hours — then pushes payment to the wallet.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DISRUPTION CALCULATOR -->
+<section id="calculator">
+  <p class="section-label">Live Demo</p>
+  <h2 class="section-title">Disruption Score Calculator</h2>
+  <p class="section-sub">Adjust the real-time signals below and see how ShiftShield computes the composite Disruption Score and estimated payout.</p>
+  <div class="calc-grid">
+    <div class="calc-card">
+      <h3>Signal Inputs</h3>
+      <div class="input-group">
+        <label>Rainfall intensity (mm / 3hr) <span id="rain-val">30</span></label>
+        <input type="range" id="rain" min="0" max="80" value="30" step="1" oninput="updateCalc()">
+      </div>
+      <div class="input-group">
+        <label>Order drop vs baseline (%) <span id="orders-val">45</span></label>
+        <input type="range" id="orders" min="0" max="100" value="45" step="1" oninput="updateCalc()">
+      </div>
+      <div class="input-group">
+        <label>Temperature (°C) <span id="temp-val">32</span></label>
+        <input type="range" id="temp" min="20" max="48" value="32" step="1" oninput="updateCalc()">
+      </div>
+      <div class="input-group">
+        <label>Platform outage duration (min) <span id="outage-val">0</span></label>
+        <input type="range" id="outage" min="0" max="120" value="0" step="5" oninput="updateCalc()">
+      </div>
+      <div class="input-group">
+        <label>Rider avg hourly earnings (₹) <span id="earnings-val">120</span></label>
+        <input type="range" id="earnings" min="60" max="220" value="120" step="5" oninput="updateCalc()">
+      </div>
+      <div class="input-group">
+        <label>Protected hours affected <span id="hours-val">2</span></label>
+        <input type="range" id="hours" min="1" max="6" value="2" step="1" oninput="updateCalc()">
+      </div>
+    </div>
+    <div class="result-card">
+      <h3>Disruption Analysis</h3>
+      <div class="big-score">
+        <div class="label">Composite Disruption Score</div>
+        <div class="value" id="dscore">0.54</div>
+      </div>
+      <div class="meter">
+        <div class="meter-fill" id="dmeter" style="width:54%"></div>
+      </div>
+      <div class="result-rows">
+        <div class="result-row">
+          <span class="rl">Weather component</span>
+          <span class="rv" id="r-weather">0.38</span>
+        </div>
+        <div class="result-row">
+          <span class="rl">Demand component</span>
+          <span class="rv" id="r-demand">0.45</span>
+        </div>
+        <div class="result-row">
+          <span class="rl">Platform component</span>
+          <span class="rv" id="r-platform">0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="rl">Trigger status</span>
+          <span class="rv" id="r-trigger">—</span>
+        </div>
+      </div>
+      <div class="payout-big">
+        <div class="pl">Estimated payout</div>
+        <div class="pv" id="payout-amt">₹130</div>
+        <div class="psub" id="payout-sub">Payout = D × hourly earnings × protected hours</div>
+      </div>
+      <div id="trigger-tag-wrap"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PARAMETRIC TRIGGERS -->
+<section>
+  <p class="section-label">Coverage</p>
+  <h2 class="section-title">Parametric trigger matrix</h2>
+  <p class="section-sub">ShiftShield combines 6 trigger types — not a single weather index. Each trigger fires independently and stacks into the Disruption Score.</p>
+  <table class="triggers-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Trigger</th>
+        <th>Condition</th>
+        <th>Payout</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="t-icon">🌧️</td>
+        <td><strong>Heavy Rain + Restaurant Shutdown</strong><br><span style="color:var(--muted);font-size:12px">Weather API + platform signals</span></td>
+        <td>Rainfall &gt;30mm/3hr AND &gt;50% restaurant order drop</td>
+        <td>70–80% of avg hourly earnings</td>
+        <td><span class="t-badge t-green">Live in MVP</span></td>
+      </tr>
+      <tr>
+        <td class="t-icon">🌡️</td>
+        <td><strong>Heatwave / Extreme Heat</strong><br><span style="color:var(--muted);font-size:12px">IMD / Weather API</span></td>
+        <td>Max temp ≥42°C for ≥3hr AND platform throttles orders</td>
+        <td>Fixed per-day compensation</td>
+        <td><span class="t-badge t-green">Live in MVP</span></td>
+      </tr>
+      <tr>
+        <td class="t-icon">🌫️</td>
+        <td><strong>Dense Fog / Low Visibility</strong><br><span style="color:var(--muted);font-size:12px">Visibility index + platform</span></td>
+        <td>Visibility below threshold AND platform pauses late-night</td>
+        <td>Hourly benefit for protected slots</td>
+        <td><span class="t-badge t-amber">Phase 2</span></td>
+      </tr>
+      <tr>
+        <td class="t-icon">📱</td>
+        <td><strong>Platform Outage</strong><br><span style="color:var(--muted);font-size:12px">Mock Swiggy/Zomato API</span></td>
+        <td>Zone-level outage ≥45 continuous minutes during protected hours</td>
+        <td>Hour-by-hour compensation</td>
+        <td><span class="t-badge t-green">Live in MVP</span></td>
+      </tr>
+      <tr>
+        <td class="t-icon">🏪</td>
+        <td><strong>Restaurant Cluster Shutdown</strong><br><span style="color:var(--muted);font-size:12px">Admin + demand signals</span></td>
+        <td>&gt;40% of usual restaurants closed in zone AND demand crash confirmed</td>
+        <td>Scaled by cluster size and shift overlap</td>
+        <td><span class="t-badge t-amber">Phase 2</span></td>
+      </tr>
+      <tr>
+        <td class="t-icon">🚫</td>
+        <td><strong>Curfew / Civil Disruption</strong><br><span style="color:var(--muted);font-size:12px">Admin / social signals</span></td>
+        <td>Official curfew or zone-level restriction confirmed</td>
+        <td>Full protected-hour compensation</td>
+        <td><span class="t-badge t-amber">Phase 2</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- INCOME SMOOTHING WALLET -->
+<section>
+  <p class="section-label">Income Smoothing Wallet</p>
+  <h2 class="section-title">Your earnings, stabilised</h2>
+  <p class="section-sub">A portion of every weekly premium feeds a personal savings wallet — not just risk pooling. Payouts land here instantly. Unused savings withdraw monthly.</p>
+  <div class="wallet-grid">
+    <div class="wallet-card">
+      <div class="icon">🛡️</div>
+      <h3>Risk Pool</h3>
+      <p>90–95% of your premium funds the parametric risk pool. Disruption payouts draw from here — fully automated.</p>
+      <div class="amount">₹117 / week</div>
+    </div>
+    <div class="wallet-card">
+      <div class="icon">💎</div>
+      <h3>Savings Wallet</h3>
+      <p>5–10% of premium builds a personal savings buffer. If you have no claims this month, it's yours to withdraw.</p>
+      <div class="amount">₹13 / week</div>
+    </div>
+    <div class="wallet-card">
+      <div class="icon">⚡</div>
+      <h3>Instant Payout</h3>
+      <p>Auto-approved claims push directly to your wallet within minutes — no forms, no phone calls, no delay.</p>
+      <div class="amount">&lt; 10 min</div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD PREVIEW -->
+<section id="dashboard">
+  <p class="section-label">Rider Dashboard</p>
+  <h2 class="section-title">Full visibility into your protection</h2>
+  <p class="section-sub">Riders see their weekly earnings, disruption events, payouts, and wallet balance in one place.</p>
+  <div class="dashboard-preview">
+    <div class="db-header">
+      <div>
+        <div class="title">Weekly Summary — Ravi Kumar</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">Gandhipuram Zone · Week of Apr 1–7, 2026</div>
+      </div>
+      <span class="status-badge"><span class="dot"></span> Policy Active</span>
+    </div>
+    <div class="db-body">
+      <div class="db-metrics">
+        <div class="db-metric">
+          <div class="mv" style="color:var(--green)">₹4,320</div>
+          <div class="ml">Earnings this week</div>
+        </div>
+        <div class="db-metric">
+          <div class="mv" style="color:var(--accent)">₹900</div>
+          <div class="ml">Protected payouts</div>
+        </div>
+        <div class="db-metric">
+          <div class="mv" style="color:var(--blue)">12 / 25</div>
+          <div class="ml">Protected hrs used</div>
+        </div>
+        <div class="db-metric">
+          <div class="mv" style="color:var(--amber)">₹350</div>
+          <div class="ml">Wallet balance</div>
+        </div>
+      </div>
+      <div class="db-timeline">
+        <h4>Recent Events</h4>
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--green)"></div>
+          <div class="tc">
+            <div class="td">Heavy rain + 67% order drop · Gandhipuram</div>
+            <div class="tt">Apr 3 · 8:00–10:00 PM · Score 0.84</div>
+          </div>
+          <div class="ta" style="color:var(--green)">+₹720</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--green)"></div>
+          <div class="tc">
+            <div class="td">Platform outage 52 min · Zone Red</div>
+            <div class="tt">Apr 1 · 7:30–8:30 PM · Score 0.71</div>
+          </div>
+          <div class="ta" style="color:var(--green)">+₹180</div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--muted)"></div>
+          <div class="tc">
+            <div class="td">Light rain detected · Below threshold</div>
+            <div class="tt">Mar 31 · 3:00 PM · Score 0.28</div>
+          </div>
+          <div class="ta" style="color:var(--muted)">No trigger</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PREMIUM CALCULATOR -->
+<section id="premium">
+  <p class="section-label">Pricing Model</p>
+  <h2 class="section-title">Weekly premium calculator</h2>
+  <p class="section-sub">Premiums are personalised — lower risk zones pay less. The formula ensures premiums never exceed 5% of expected weekly earnings.</p>
+  <div class="premium-grid">
+    <div class="calc-card">
+      <h3>Your Profile</h3>
+      <div class="input-group">
+        <label>Expected weekly earnings (₹) <span id="pe-val">4500</span></label>
+        <input type="range" id="pe" min="2000" max="8000" value="4500" step="100" oninput="updatePremium()">
+      </div>
+      <div class="input-group">
+        <label>Zone risk score (0 = safe, 1 = high risk) <span id="pr-val">0.60</span></label>
+        <input type="range" id="pr" min="0" max="1" value="0.6" step="0.05" oninput="updatePremium()">
+      </div>
+      <div class="input-group">
+        <label>Coverage limit as % of earnings <span id="pc-val">60%</span></label>
+        <input type="range" id="pc" min="30" max="80" value="60" step="5" oninput="updatePremium()">
+      </div>
+    </div>
+    <div class="premium-result">
+      <h3>Premium Breakdown</h3>
+      <div class="p-formula">P = α·E + β·R·C<br>subject to P ≤ 5% of E<br><br>α = 0.015, β = 0.04</div>
+      <div class="result-rows">
+        <div class="result-row"><span class="rl">Expected earnings (E)</span><span class="rv" id="pp-e">₹4,500</span></div>
+        <div class="result-row"><span class="rl">Coverage limit (C)</span><span class="rv" id="pp-c">₹2,700</span></div>
+        <div class="result-row"><span class="rl">Risk score (R)</span><span class="rv" id="pp-r">0.60</span></div>
+        <div class="result-row"><span class="rl">Premium cap (5% of E)</span><span class="rv" id="pp-cap">₹225</span></div>
+      </div>
+      <div class="premium-big">
+        <div class="pl">Weekly Premium</div>
+        <div class="pv" id="pp-premium">₹131</div>
+        <div class="ps" id="pp-pct">2.9% of earnings · Coverage ratio 20.6×</div>
+      </div>
+      <div style="margin-top:0.5rem">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px">
+          <span>Premium as % of earnings</span><span id="pp-bar-pct">2.9%</span>
+        </div>
+        <div class="coverage-bar"><div class="coverage-fill" id="pp-bar" style="width:58%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <strong>ShiftShield</strong> · Protecting India's Gig Economy, One Shift at a Time 🛵<br>
+  <span style="margin-top:8px;display:block">Built for Guidewire DEVTrails 2026 · MIT License</span>
+</footer>
+
+<script>
+function clamp(v,mn,mx){return Math.min(mx,Math.max(mn,v));}
+
+function updateCalc() {
+  const rain = +document.getElementById('rain').value;
+  const orders = +document.getElementById('orders').value;
+  const temp = +document.getElementById('temp').value;
+  const outage = +document.getElementById('outage').value;
+  const earnings = +document.getElementById('earnings').value;
+  const hours = +document.getElementById('hours').value;
+
+  document.getElementById('rain-val').textContent = rain;
+  document.getElementById('orders-val').textContent = orders;
+  document.getElementById('temp-val').textContent = temp;
+  document.getElementById('outage-val').textContent = outage;
+  document.getElementById('earnings-val').textContent = earnings;
+  document.getElementById('hours-val').textContent = hours;
+
+  // Weather component
+  let weatherScore = 0;
+  if (rain > 0) weatherScore += clamp(rain / 60, 0, 0.6);
+  if (temp >= 40) weatherScore += clamp((temp - 40) / 8, 0, 0.25);
+  weatherScore = clamp(weatherScore, 0, 1);
+
+  // Demand component
+  const demandScore = clamp(orders / 100, 0, 1);
+
+  // Platform component
+  const platformScore = clamp(outage / 90, 0, 1);
+
+  // Composite Disruption Score (weighted)
+  const D = clamp(0.4 * weatherScore + 0.4 * demandScore + 0.2 * platformScore, 0, 1);
+
+  const triggered = D >= 0.45 && (orders >= 30 || rain >= 20 || outage >= 45);
+  const payout = triggered ? Math.round(D * earnings * hours) : 0;
+
+  document.getElementById('r-weather').textContent = weatherScore.toFixed(2);
+  document.getElementById('r-demand').textContent = demandScore.toFixed(2);
+  document.getElementById('r-platform').textContent = platformScore.toFixed(2);
+  document.getElementById('dscore').textContent = D.toFixed(2);
+  document.getElementById('dmeter').style.width = (D * 100).toFixed(0) + '%';
+
+  // Color score
+  const scoreEl = document.getElementById('dscore');
+  const meterEl = document.getElementById('dmeter');
+  if (D < 0.35) {
+    scoreEl.style.color = '#3ecf8e';
+    meterEl.style.background = '#3ecf8e';
+  } else if (D < 0.65) {
+    scoreEl.style.color = '#ffb84d';
+    meterEl.style.background = 'linear-gradient(90deg,#ffb84d,#ff8c00)';
+  } else {
+    scoreEl.style.color = '#ff4d4d';
+    meterEl.style.background = 'linear-gradient(90deg,#ff6b35,#ff4d4d)';
+  }
+
+  document.getElementById('r-trigger').textContent = triggered ? '✓ Triggered' : '✗ Below threshold';
+  document.getElementById('r-trigger').style.color = triggered ? '#3ecf8e' : '#888880';
+  document.getElementById('payout-amt').textContent = triggered ? '₹' + payout.toLocaleString('en-IN') : '₹0';
+  document.getElementById('payout-amt').style.color = triggered ? '#3ecf8e' : '#888880';
+
+  const tagWrap = document.getElementById('trigger-tag-wrap');
+  if (triggered) {
+    tagWrap.innerHTML = `<span class="trigger-tag" style="background:rgba(62,207,142,0.12);color:#3ecf8e">✓ Auto-claim approved — payout in &lt;10 min</span>`;
+  } else {
+    tagWrap.innerHTML = `<span class="trigger-tag" style="background:rgba(136,135,128,0.1);color:#888880">Monitoring — threshold not yet reached</span>`;
+  }
+}
+
+function updatePremium() {
+  const E = +document.getElementById('pe').value;
+  const R = +document.getElementById('pr').value;
+  const Cpct = +document.getElementById('pc').value;
+  const C = Math.round(E * Cpct / 100);
+  const alpha = 0.015, beta = 0.04;
+  const cap = E * 0.05;
+  const rawP = alpha * E + beta * R * C;
+  const P = Math.min(rawP, cap);
+
+  document.getElementById('pe-val').textContent = E.toLocaleString('en-IN');
+  document.getElementById('pr-val').textContent = R.toFixed(2);
+  document.getElementById('pc-val').textContent = Cpct + '%';
+
+  document.getElementById('pp-e').textContent = '₹' + E.toLocaleString('en-IN');
+  document.getElementById('pp-c').textContent = '₹' + C.toLocaleString('en-IN');
+  document.getElementById('pp-r').textContent = R.toFixed(2);
+  document.getElementById('pp-cap').textContent = '₹' + Math.round(cap).toLocaleString('en-IN');
+  document.getElementById('pp-premium').textContent = '₹' + Math.round(P).toLocaleString('en-IN');
+
+  const pct = (P / E * 100).toFixed(1);
+  const ratio = (C / P).toFixed(1);
+  document.getElementById('pp-pct').textContent = pct + '% of earnings · Coverage ratio ' + ratio + '×';
+  document.getElementById('pp-bar-pct').textContent = pct + '%';
+  document.getElementById('pp-bar').style.width = Math.min(pct / 5 * 100, 100).toFixed(0) + '%';
+}
+
+updateCalc();
+updatePremium();
+
+// Tab nav highlight on scroll
+const sections = ['how','calculator','dashboard','premium'];
+const tabs = document.querySelectorAll('.ps-tab');
+</script>
+
+</body>
+</html>
